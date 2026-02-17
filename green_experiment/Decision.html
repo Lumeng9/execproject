@@ -1,0 +1,100 @@
+{% extends "global/Page.html" %}
+
+{% block title %}
+Decision Task (Round {{ player.round_number }} of {{ C.NUM_ROUNDS }})
+{% endblock %}
+
+{% block content %}
+
+<!-- Product description -->
+<div style="padding:12px; border:1px solid #ddd; border-radius:8px; margin-bottom:12px;">
+  <p><strong>Product description:</strong> {{ product_type_desc }}</p>
+</div>
+
+<!-- Product A / B cards -->
+<div style="display:flex; gap:12px; margin-bottom:16px;">
+  <div style="flex:1; padding:12px; border:1px solid #ddd; border-radius:8px;">
+    <p><strong>Product A</strong></p>
+    <p>{{ text_A }}</p>
+  </div>
+
+  <div style="flex:1; padding:12px; border:1px solid #ddd; border-radius:8px;">
+    <p><strong>Product B</strong></p>
+    <p>{{ text_B }}</p>
+  </div>
+</div>
+
+<!-- Q1: Choice -->
+{{ formfield 'choice' }}
+
+<hr>
+
+<!-- Q2: Willing to pay more -->
+{{ formfield 'pay_more' }}
+
+<!-- Premium block -->
+<div id="premium_block" style="margin-top:12px; display:none;">
+  <p><em>Enter a premium between 0% and {{ premium_max }}%.</em></p>
+
+  <input type="range"
+         id="premium_slider"
+         min="0"
+         max="{{ premium_max }}"
+         step="1"
+         value="0">
+
+  <span id="premium_value">0</span> %
+
+  <input type="hidden" name="premium" id="premium_hidden" value="0">
+
+  {{ formfield_errors 'premium' }}
+</div>
+
+{% if show_attn %}
+<hr>
+{{ formfield 'attention_product' }}
+{{ formfield 'attention_valence' }}
+{% endif %}
+
+<!-- Hidden debug info (not shown to participants) -->
+<div style="display:none;">
+  {{ dimension }} | {{ credibility }} | {{ valence }}
+</div>
+
+<!-- JS logic -->
+<script>
+(function() {
+  const payMoreRadios = document.querySelectorAll('input[name="pay_more"]');
+  const premiumBlock = document.getElementById('premium_block');
+  const slider = document.getElementById('premium_slider');
+  const valSpan = document.getElementById('premium_value');
+  const premiumInput = document.getElementById('premium_hidden');
+
+  function showHide() {
+    let selected = document.querySelector('input[name="pay_more"]:checked');
+    if (!selected) {
+      premiumBlock.style.display = 'none';
+      return;
+    }
+    const payMore = (selected.value === 'True');
+    premiumBlock.style.display = payMore ? 'block' : 'none';
+    if (!payMore && premiumInput) premiumInput.value = "0";
+  }
+
+  function syncFromSlider() {
+    valSpan.textContent = slider.value;
+    if (premiumInput) premiumInput.value = slider.value;
+  }
+
+  payMoreRadios.forEach(r => r.addEventListener('change', showHide));
+  slider.addEventListener('input', syncFromSlider);
+
+  // initialize
+  showHide();
+  syncFromSlider();
+})();
+</script>
+
+{% next_button %}
+
+{% endblock %}

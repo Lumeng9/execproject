@@ -1,0 +1,24 @@
+{% extends "global/Page.html" %}
+{% block title %}Instructions{% endblock %}
+
+{% block content %}
+<p>
+In this study you will complete {{ C.NUM_ROUNDS }} short decision tasks.
+In each task you will compare two products (A and B) that are identical, except for one piece of environmental information.
+</p>
+
+<p>
+Both products initially cost <strong>the same</strong>.
+You will:
+</p>
+<ol>
+  <li>Choose Product A or Product B. (Please treat the products as everyday items with a typical price)</li>
+  <li>Indicate whether you would pay more for your chosen product, and if yes, how much (up to €{{ premium_max }}).</li>
+</ol>
+
+<p>
+Please answer as if you were making a real purchase decision.
+</p>
+
+{% next_button %}
+{% endblock %}
